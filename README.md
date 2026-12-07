@@ -98,7 +98,7 @@ It looks like `postgresql://user:pass@ep-xxx.ap-southeast-1.aws.neon.tech/neondb
 ### 3. API – Render
 render.com → sign up with GitHub → *New* → *Web Service* → pick the repo →
 - Language **Docker**, Root Directory **`backend`**, Region **Singapore**, Instance type **Free**
-- Docker Command: `sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT"`
+- Docker Command: leave it **empty** (the image migrates the database and starts on `$PORT` by itself)
 - Health Check Path (Advanced): `/healthz`
 - Environment variables: `DATABASE_URL` (Neon), `APP_PASSWORD` (strong!), `JWT_SECRET` (long random string),
   `GEMINI_API_KEY`, `TAVILY_API_KEY`, `RESEND_API_KEY`, `TELEGRAM_BOT_TOKEN`, `NOTIFY_EMAIL`,

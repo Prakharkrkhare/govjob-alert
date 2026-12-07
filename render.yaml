@@ -9,7 +9,7 @@ services:
     rootDir: backend
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    dockerCommand: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT"
+    # no dockerCommand: the Dockerfile CMD migrates and serves on $PORT
     healthCheckPath: /healthz
     autoDeploy: true
     envVars:
