@@ -12,3 +12,4 @@ venv/
 web/.next/
 web/out/
 .vercel
+.neon
