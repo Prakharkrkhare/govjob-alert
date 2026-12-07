@@ -1,0 +1,39 @@
+# Render Blueprint: the API only, on the FREE plan (Dashboard -> New -> Blueprint -> pick this repo).
+# Database: Neon (free). Dashboard: Vercel (free). Hourly job: GitHub Actions (.github/workflows/checks.yml).
+services:
+  - type: web
+    name: govjob-alert-api
+    runtime: docker
+    plan: free
+    region: singapore              # closest to India; create the Neon project in AWS Singapore too
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT"
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL          # Neon DIRECT connection string (host without "-pooler")
+        sync: false
+      - key: APP_PASSWORD          # dashboard login password - choose a strong one
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS          # your Vercel URL, e.g. https://govjob-alert.vercel.app
+        sync: false
+      - key: DASHBOARD_URL         # same Vercel URL (links in digests and reminders)
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: NOTIFY_EMAIL
+        sync: false
+      - key: TIMEZONE
+        value: Asia/Kolkata
+      - key: PLAYWRIGHT_ENABLED    # keeps the free 512 MB instance light; the hourly job uses the browser
+        value: "false"

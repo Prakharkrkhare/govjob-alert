@@ -1,0 +1,14 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+.next/
+.env.*
+!.env.example
+*.zip
+.venv/
+venv/
+web/.next/
+web/out/
+.vercel

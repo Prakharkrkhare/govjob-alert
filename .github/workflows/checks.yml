@@ -1,0 +1,73 @@
+# Free replacement for a paid cron job: runs every hour on GitHub Actions.
+# Each run: daily source check (once a day, at the check hour set in the dashboard) -> alerts -> study-plan
+# jobs -> daily reminder. Configure the secrets listed in README "Deploy for free" (Settings > Secrets > Actions).
+name: hourly-run
+
+on:
+  schedule:
+    - cron: "23 * * * *"          # every hour at :23 (UTC). GitHub may start scheduled runs a few minutes late.
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Run the source check now even if it is not due"
+        type: boolean
+        default: false
+
+concurrency:
+  group: hourly-run
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
+      JWT_SECRET: ${{ secrets.JWT_SECRET }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
+      DASHBOARD_URL: ${{ secrets.DASHBOARD_URL }}
+      LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'gemini' }}
+      TIMEZONE: Asia/Kolkata
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Apply database migrations
+        run: alembic upgrade head
+
+      - name: Is the daily check due?
+        id: due
+        run: |
+          if [ "${{ inputs.force }}" = "true" ] || python -m app.cli due; then
+            echo "due=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "due=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The browser (fallback for bot-blocked / JavaScript-only pages) is only installed when the check runs,
+      # so the other 23 hourly runs take about a minute and stay well inside the free Actions allowance.
+      - name: Install browser for the fallback fetcher
+        if: steps.due.outputs.due == 'true'
+        run: python -m playwright install --with-deps chromium
+
+      - name: Run checks, alerts, study-plan jobs and reminder
+        env:
+          PLAYWRIGHT_ENABLED: ${{ steps.due.outputs.due }}
+        run: python run_checks.py ${{ inputs.force && '--force' || '' }}
