@@ -119,6 +119,19 @@ Repo → Settings → Secrets and variables → Actions → *New repository secr
 Then Actions tab → *hourly-run* → *Run workflow* (tick "force") to test it. After that it runs every hour by itself;
 the daily source check happens at the check hour set in the dashboard's Settings (IST).
 
+### 6. Sites that block foreign servers – run the daily check from your PC (optional)
+Some official sites (all `*.rrb*.gov.in`, `rrbapply.gov.in`, `indianrailways.gov.in`) only answer Indian IP addresses,
+so GitHub (US) and Render (Singapore) get HTTP 404 / timeouts. To check them from your Windows PC in India:
+```powershell
+# needs backend/.venv (pip install -r backend/requirements.txt; python -m playwright install chromium)
+# and NEON_DATABASE_URL_UNPOOLED=<Neon direct connection string> in the root .env
+powershell -ExecutionPolicy Bypass -File scripts\install-daily-task.ps1      # daily at 08:00, catches up after boot
+powershell -ExecutionPolicy Bypass -File scripts\run-daily-check.ps1 -Force  # test now; log in logs\daily-check.log
+```
+The daily check runs once per day, whichever runs first (PC at 08:00, GitHub at :53 IST), so the GitHub job stays
+as the backup when the PC is off. For a cloud backup of RRB notices, add a source that is reachable from abroad,
+e.g. `https://www.freejobalert.com/railway-jobs/` with keywords `RRB, RRC`.
+
 Notes
 - GitHub pauses scheduled workflows in a repository with no commits for 60 days – re-enable it on the Actions tab.
 - A failed hourly run (e.g. a bad key) shows as a red X in the Actions tab and GitHub emails you.

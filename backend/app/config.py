@@ -46,7 +46,7 @@ class AppConfig(BaseSettings):
     gemini_model: str = "gemini-2.5-flash"
     groq_api_key: str | None = None
     groq_model: str = "llama-3.3-70b-versatile"
-    llm_max_output_tokens: int = 8192
+    llm_max_output_tokens: int = 32768  # Gemini 2.5 counts "thinking" here too; long listing pages need room
 
     # fetching
     fetch_concurrency: int = 10
