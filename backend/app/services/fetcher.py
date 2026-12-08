@@ -2,6 +2,7 @@
 import asyncio
 import hashlib
 import io
+import json
 import random
 import re
 import time
@@ -107,6 +108,36 @@ def extract_html(html: str, base_url: str) -> tuple[str, list[tuple[str, str]], 
     )
     text = main if main and len(main) >= 0.5 * len(fallback) else fallback
     return text.strip(), links, title
+
+
+def _json_leaves(v, key: str | None = None):
+    """Scalar values as 'key: value' (the field name tells the LLM what a bare date or number means)."""
+    if isinstance(v, dict):
+        for k, x in v.items():
+            yield from _json_leaves(x, str(k))
+    elif isinstance(v, list):
+        for x in v:
+            yield from _json_leaves(x, key)
+    elif isinstance(v, (str, int, float)) and not isinstance(v, bool) and str(v).strip():
+        yield f"{key}: {v}" if key else str(v)
+
+
+def json_to_html(raw: str) -> str | None:
+    """A JSON listing feed (the AJAX endpoint behind a JavaScript-rendered page) -> simple HTML, one <div> per
+    item, so its text and the <a href> links inside its strings are read like a normal page. Handles
+    double-encoded JSON (a JSON string that holds JSON). None if it is not JSON."""
+    try:
+        data = json.loads(raw)
+        for _ in range(3):
+            if isinstance(data, str) and data.lstrip()[:1] in ("[", "{"):
+                data = json.loads(data)
+            else:
+                break
+    except ValueError:
+        return None
+    items = data if isinstance(data, list) else [data]
+    rows = (" | ".join(_json_leaves(item)) for item in items)
+    return "<html><body>\n" + "\n".join(f"<div>{r}</div>" for r in rows if r) + "\n</body></html>"
 
 
 def extract_pdf(data: bytes) -> tuple[str, list[tuple[str, str]]]:
@@ -239,7 +270,10 @@ class Fetcher:
             ctype = resp.headers.get("content-type", "").lower()
             if "application/pdf" in ctype or data[:5] == b"%PDF-":
                 return await asyncio.to_thread(_build_pdf, url, final_url, data)
-            content = await asyncio.to_thread(_build_html, url, final_url, resp.text, "httpx")
+            body = resp.text
+            if "json" in ctype:
+                body = json_to_html(body) or body
+            content = await asyncio.to_thread(_build_html, url, final_url, body, "httpx")
             if len(content.text) >= MIN_TEXT_CHARS and not looks_blocked(content.text):
                 return content
             weak = content

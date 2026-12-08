@@ -72,6 +72,29 @@ def test_html_text_and_links():
     assert not any(h.startswith("javascript") for h in hrefs)
 
 
+def test_json_feed_text_and_links():
+    """AJAX listing endpoints (e.g. upessc.up.gov.in/Home/Get_Advertisments) return double-encoded JSON whose
+    strings hold HTML; the text and the relative PDF links inside must come through."""
+    import json
+    items = [{"title": '<a href="/Advertisment/abc.pdf"><b>10/2026 UP-TET online application form</b></a>',
+              "url": '<a href="https://apply.example.org/">Apply</a>', "date": "24-11-2026"}]
+    body = json.dumps(json.dumps(items))
+    async def go():
+        async with mk(lambda r: httpx.Response(200, content=body.encode(),
+                                               headers={"content-type": "application/json; charset=utf-8"})) as f:
+            return await f.fetch("https://x.gov.in/Home/Get_Advertisments")
+    c = run(go())
+    assert "UP-TET online application form" in c.text and "24-11-2026" in c.text
+    hrefs = {h for _, h in c.links}
+    assert "https://x.gov.in/Advertisment/abc.pdf" in hrefs and "https://apply.example.org/" in hrefs
+
+
+def test_json_to_html_ignores_non_json():
+    from app.services.fetcher import json_to_html
+    assert json_to_html("<html>not json</html>") is None
+    assert "<div>x: a | n: 1</div>" in json_to_html('[{"x": "a", "n": 1, "b": true, "z": null}]')
+
+
 def test_pdf_is_parsed_by_content_sniffing():
     pdf = make_pdf("Junior Clerk vacancies 120")
     async def go():
