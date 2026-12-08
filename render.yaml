@@ -1,4 +1,5 @@
 # Render Blueprint: the API only, on the FREE plan (Dashboard -> New -> Blueprint -> pick this repo).
+# Live: https://govjob-alert.onrender.com (docs: https://govjob-alert.onrender.com/docs), dashboard https://govjob-alert.vercel.app
 # Database: Neon (free). Dashboard: Vercel (free). Hourly job: GitHub Actions (.github/workflows/checks.yml).
 services:
   - type: web

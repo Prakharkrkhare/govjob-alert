@@ -1,6 +1,7 @@
 # Free replacement for a paid cron job: runs every hour on GitHub Actions.
 # Each run: daily source check (once a day, at the check hour set in the dashboard) -> alerts -> study-plan
 # jobs -> daily reminder. Configure the secrets listed in README "Deploy for free" (Settings > Secrets > Actions).
+# Live: dashboard https://govjob-alert.vercel.app, API https://govjob-alert.onrender.com
 name: hourly-run
 
 on:

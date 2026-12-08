@@ -2,6 +2,8 @@
   "name": "govjob-alert-web",
   "version": "0.1.0",
   "private": true,
+  "homepage": "https://govjob-alert.vercel.app",
+  "repository": "https://github.com/Prakharkrkhare/govjob-alert",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

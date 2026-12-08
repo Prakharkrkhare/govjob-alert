@@ -1,5 +1,17 @@
 # GovJob Alert
 
+**Live:** [Dashboard](https://govjob-alert.vercel.app) · [API](https://govjob-alert.onrender.com) · [API docs](https://govjob-alert.onrender.com/docs) · [Health](https://govjob-alert.onrender.com/health)
+
+| | URL |
+|---|---|
+| Dashboard (Vercel) | https://govjob-alert.vercel.app |
+| API (Render) | https://govjob-alert.onrender.com |
+| API docs (Swagger) | https://govjob-alert.onrender.com/docs |
+| Hourly job (GitHub Actions) | https://github.com/Prakharkrkhare/govjob-alert/actions/workflows/checks.yml |
+| Source code | https://github.com/Prakharkrkhare/govjob-alert |
+
+The API runs on Render's free plan and sleeps after 15 minutes idle, so the first dashboard load can take about a minute.
+
 Watches Indian government recruitment pages, PDFs and YouTube channels, extracts every notice with an LLM,
 alerts you by email / Telegram, and — once you apply — researches the exam and builds a day-by-day study plan
 with free resources and daily reminders.
@@ -31,8 +43,8 @@ cp .env.example .env          # fill in at least APP_PASSWORD, JWT_SECRET, GEMIN
 docker compose up --build
 ```
 
-- Dashboard: http://localhost:3000 (log in with `APP_PASSWORD`)
-- API docs: http://localhost:8000/docs
+- Dashboard: http://localhost:3000 (log in with `APP_PASSWORD`); deployed: https://govjob-alert.vercel.app
+- API docs: http://localhost:8000/docs; deployed: https://govjob-alert.onrender.com/docs
 - `scheduler` runs `run_checks.py` every hour (daily check at the configured hour, alerts, study-plan jobs, reminder).
 
 Optional keys: `RESEND_API_KEY` + `NOTIFY_EMAIL` (email), `TELEGRAM_BOT_TOKEN` (Telegram, then
@@ -105,11 +117,12 @@ render.com → sign up with GitHub → *New* → *Web Service* → pick the repo
   `PLAYWRIGHT_ENABLED=false`, and – after step 4 – `CORS_ORIGINS` and `DASHBOARD_URL` = your Vercel URL.
 
 (`render.yaml` describes the same service as a Blueprint, if you prefer that route.)
-Check: `https://<your-api>.onrender.com/health` shows `{"status":"ok"}`.
+Check: `https://<your-api>.onrender.com/health` shows `{"status":"ok"}` (this project: https://govjob-alert.onrender.com/health).
 
 ### 4. Dashboard – Vercel
 vercel.com → sign up with GitHub → *Add New Project* → the repo → Root Directory **`web`** →
 Environment Variable `NEXT_PUBLIC_API_URL` = `https://<your-api>.onrender.com` → Deploy.
+(This project: `NEXT_PUBLIC_API_URL` = `https://govjob-alert.onrender.com`, dashboard at https://govjob-alert.vercel.app.)
 Then put the Vercel URL into Render's `CORS_ORIGINS` and `DASHBOARD_URL` (Render redeploys by itself).
 
 ### 5. Hourly job – GitHub Actions

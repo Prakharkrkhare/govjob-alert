@@ -7,7 +7,8 @@ from app.db import engine
 from app.routers import applications, auth, notices, notifications, settings, sources, stats
 
 cfg = get_config()
-app = FastAPI(title="GovJob Alert", version="1.0.0")
+app = FastAPI(title="GovJob Alert", version="1.0.0",
+              description=f"Dashboard: {cfg.dashboard_url}" if cfg.dashboard_url else None)
 app.add_middleware(CORSMiddleware, allow_origins=cfg.cors_list, allow_methods=["*"], allow_headers=["*"])
 
 api = APIRouter(prefix="/api")

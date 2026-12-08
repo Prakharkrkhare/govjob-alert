@@ -118,7 +118,7 @@ async def process_baselines(
 async def send_pending(
     session_factory: async_sessionmaker, st: AppSettings, channels: list[Channel], ledger: Ledger,
     summary: NotifySummary, *,
-    today: date, now: datetime, send_interval: float, log: Callable[[str], None],
+    today: date, now: datetime, send_interval: float, log: Callable[[str], None], dashboard_url: str | None = None,
 ) -> None:
     async with session_factory() as s:
         rows = (await s.execute(
@@ -149,7 +149,7 @@ async def send_pending(
                 await asyncio.sleep(send_interval)
             ids = [n.id for n, _ in batch]
             errors = await send_all(channels, [NoticeView.from_notice(n, u) for n, u in batch],
-                                    DigestMeta(kind), _key(kind, ids), ledger)     # type: ignore[arg-type]
+                                    DigestMeta(kind, dashboard_url=dashboard_url), _key(kind, ids), ledger)     # type: ignore[arg-type]
             if errors:
                 summary.failed += len(batch)
                 summary.errors += errors
@@ -184,7 +184,7 @@ async def run_notifications(
         await process_baselines(session_factory, channels, ledger, summary, today=today, now=now,
                                 send_interval=send_interval, dashboard_url=dashboard_url, log=log)
         await send_pending(session_factory, st, channels, ledger, summary, today=today, now=now,
-                           send_interval=send_interval, log=log)
+                           send_interval=send_interval, log=log, dashboard_url=dashboard_url)
     finally:
         for ch in channels:
             await ch.aclose()

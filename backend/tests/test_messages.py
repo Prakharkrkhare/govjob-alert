@@ -53,3 +53,15 @@ def test_other_digest_shows_type_row_but_recruitment_does_not():
 def test_html_is_escaped():
     h = format_html([view(organization="<script>alert(1)</script>", apply_link='https://x.gov.in/a?b="c"')])
     assert "<script>" not in h and "&lt;script&gt;" in h and '&quot;' in h
+
+
+def test_dashboard_footer_on_new_alerts_but_not_next_to_more_line():
+    from app.services.messages import format_telegram_messages
+    url = "https://govjob-alert.vercel.app"
+    meta = DigestMeta("new", dashboard_url=url)
+    assert format_text([view()], meta=meta).endswith(f"Dashboard: {url}")
+    assert f'<a href="{url}">Open dashboard</a>' in format_html([view()], meta)
+    assert format_telegram_messages([view()], meta)[-1].endswith(f"Dashboard: {url}")
+    both = DigestMeta("baseline", "X", more=2, more_url=url + "/notices", dashboard_url=url)
+    assert "Dashboard:" not in format_text([view()], meta=both) and "Open dashboard" not in format_html([view()], both)
+    assert "Dashboard:" not in format_text([view()])      # no URL configured -> no footer

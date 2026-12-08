@@ -35,6 +35,7 @@ class DigestMeta:
     source_label: str | None = None   # baseline digests
     more: int = 0                     # openings not shown (cap)
     more_url: str | None = None       # dashboard link for the "+N more" line
+    dashboard_url: str | None = None  # footer link when there is no "+N more" line
 
 
 def _s(x: str | None) -> str:
@@ -80,6 +81,11 @@ def more_line(meta: DigestMeta) -> str | None:
     return f"+{meta.more} more - open the dashboard to see all"
 
 
+def dashboard_line(meta: DigestMeta) -> str | None:
+    """Footer link to the dashboard for messages that have no "+N more" line."""
+    return f"Dashboard: {meta.dashboard_url}" if meta.dashboard_url and not more_line(meta) else None
+
+
 def notice_text(v: NoticeView) -> str:
     return "\n".join(f"{k}: {val}" for k, val, _ in _rows(v))
 
@@ -91,7 +97,7 @@ def format_text(views: list[NoticeView], *, meta: DigestMeta = DigestMeta()) -> 
     else:
         body = "\n\n".join(f"{i}.\n{notice_text(v)}" for i, v in enumerate(views, 1))
     out = f"{head}\n\n{body}"
-    extra = more_line(meta)
+    extra = more_line(meta) or dashboard_line(meta)
     return f"{out}\n\n{extra}" if extra else out
 
 
@@ -127,6 +133,9 @@ def format_html(views: list[NoticeView], meta: DigestMeta = DigestMeta()) -> str
         else:
             extra_html = escape(extra)
         body += f'<p style="margin:0;font-weight:600">{extra_html}</p>'
+    elif meta.dashboard_url:
+        u = escape(meta.dashboard_url, quote=True)
+        body += f'<p style="margin:0"><a href="{u}">Open dashboard</a></p>'
     return ('<div style="font:14px/1.5 -apple-system,Segoe UI,Arial,sans-serif;max-width:640px">'
             f'<h3 style="margin:0 0 14px">{escape(_heading(views, meta))}</h3>{body}</div>')
 
@@ -169,7 +178,7 @@ def format_telegram_messages(views: list[NoticeView], meta: DigestMeta = DigestM
             messages.append(cur)
             cur = cont
         cur += "\n\n" + b
-    extra = more_line(meta)
+    extra = more_line(meta) or dashboard_line(meta)
     if extra:
         extra = escape(extra)
         if len(cur) + 2 + len(extra) > limit:
