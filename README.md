@@ -1,12 +1,12 @@
 # GovJob Alert
 
-**Live:** [Dashboard](https://govjob-alert.vercel.app) · [API](https://govjob-alert.onrender.com) · [API docs](https://govjob-alert.onrender.com/docs) · [Health](https://govjob-alert.onrender.com/health)
+**Live:** [Frontend (dashboard)](https://govjob-alert.vercel.app) · [Backend (API)](https://govjob-alert.onrender.com) · [API docs](https://govjob-alert.onrender.com/docs) · [Health](https://govjob-alert.onrender.com/health)
 
 | | URL |
 |---|---|
-| Dashboard (Vercel) | https://govjob-alert.vercel.app |
-| API (Render) | https://govjob-alert.onrender.com |
-| API docs (Swagger) | https://govjob-alert.onrender.com/docs |
+| **Frontend** – dashboard (Vercel) | https://govjob-alert.vercel.app |
+| **Backend** – API (Render) | https://govjob-alert.onrender.com |
+| Backend API docs (Swagger) | https://govjob-alert.onrender.com/docs |
 | Hourly job (GitHub Actions) | https://github.com/Prakharkrkhare/govjob-alert/actions/workflows/checks.yml |
 | Source code | https://github.com/Prakharkrkhare/govjob-alert |
 
